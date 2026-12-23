@@ -99,9 +99,12 @@ test("profile can deliberately erase all SixthStep data while preserving other a
  await page.getByRole("button",{name:"Delete all SixthStep data",exact:true}).click();
  await expect(message).toMatch(/Delete all SixthStep data/);
  await expect(message).toMatch(/It cannot be undone/);
- expect(await page.evaluate(()=>localStorage.getItem("sixthstep-workspace-v2"))).toBe(null);
- expect(await page.evaluate(()=>localStorage.getItem("unrelated-app-pref"))).toBe("keep me");
+ // The erase waits for any in-flight autosave before clearing storage, and the toast is
+ // shown only once that has finished. Waiting for it keeps the storage check from racing
+ // the erase (the same completion signal the two-tab erase test waits on).
  await expect(page.getByText(/All SixthStep workspace data has been removed/)).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>localStorage.getItem("sixthstep-workspace-v2"))).toBe(null);
+ expect(await page.evaluate(()=>localStorage.getItem("unrelated-app-pref"))).toBe("keep me");
  await expect(page.getByRole("button",{name:"Delete all SixthStep data",exact:true})).toBeEnabled();
  // Deleting resets the workspace and the interface saves that reset at once. It must not
  // report a failure, and autosave must keep working for whatever the student does next.
@@ -135,8 +138,11 @@ test("deleting the workspace on a 390px viewport keeps the confirm flow and the 
  await erase.click();
  await expect(message).toMatch(/Delete all SixthStep data/);
  await expect(message).toMatch(/It cannot be undone/);
- expect(await page.evaluate(()=>localStorage.getItem("sixthstep-workspace-v2"))).toBe(null);
+ // Wait for the erase to finish before reading storage: clearWorkspace awaits any in-flight
+ // autosave first, and the toast is the completion signal. Reading storage before it raced
+ // the erase and failed on CI with the seeded workspace still present.
  await expect(page.getByText(/All SixthStep workspace data has been removed/)).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>localStorage.getItem("sixthstep-workspace-v2"))).toBe(null);
  // Autosave still works immediately after an erase, at this width.
  await page.getByRole("button",{name:"Engineering",exact:true}).click();
  await page.getByRole("button",{name:"Save my profile",exact:true}).click();
