@@ -13,10 +13,10 @@ export function hasGroundedQuotes(reflection:RichReflection,experience:Experienc
 }
 // Every number the reflection states outside a skill quote must exist in the student own notes.
 // Percentages, counts and durations are the shape an invented achievement takes, and the CV bullet
-// is what gets pasted into a real application form.
+// and drafted skill examples are what get pasted into a real application form or evidence bank.
 export function unsupportedClaims(reflection:RichReflection,experience:Experience) {
  const evidence=normalise(studentEvidenceText(experience));
- const authored=[reflection.summary,reflection.cvBullet,reflection.applicationExample,reflection.interviewTalkingPoint,...reflection.nextSteps,Object.values(reflection.star??{}).map(String)];
+ const authored=[reflection.summary,reflection.cvBullet,reflection.applicationExample,reflection.interviewTalkingPoint,...reflection.nextSteps,Object.values(reflection.star??{}).map(String),...reflection.skills.flatMap(skill=>[skill.skill,skill.whatHappened,skill.action,skill.learning])];
  const unsupported:string[]=[];
  for(const text of authored){
   for(const match of String(text).matchAll(/\d+(?:\.\d+)?/g)){
