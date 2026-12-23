@@ -84,6 +84,17 @@ test("model-claimed student provenance and invented single-digit numbers are rej
 
 });
 
+test("invented numbers in a skill's drafted prose are rejected like the other reflection fields",async t=>{
+ setup(t);
+ global.fetch=async()=>completion({...reflection,skills:[{...reflection.skills[0],action:"I led a team of 12 students through the design review."}]});
+ assert.equal((await reflect(request(entry))).status,502);
+ global.fetch=async()=>completion({...reflection,skills:[{...reflection.skills[0],learning:"I learned to compare 3 cost options."}]});
+ assert.equal((await reflect(request(entry))).status,502);
+ // The same number in the student's own notes is allowed.
+ const withNumber=experienceSchema.parse({...entry,whatDid:entry.whatDid+" I led a team of 12 students."});
+ global.fetch=async()=>completion({...reflection,skills:[{...reflection.skills[0],action:"I led a team of 12 students through the design review."}]});
+ assert.equal((await reflect(request(withNumber))).status,200);
+});
 test("reflection rejects invented or metadata-only evidence quotes and too little student evidence",async t=>{
  setup(t);global.fetch=async()=>completion({...reflection,skills:[{...reflection.skills[0],evidenceQuote:"Engineering simulation"}]});
  assert.equal((await reflect(request(entry))).status,502);
