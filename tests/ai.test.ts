@@ -95,3 +95,11 @@ test("transient provider errors are retried; permanent ones fail fast and closed
  await assert.rejects(generateJson(schema,"JSON","test"),(e:unknown)=>e instanceof ApiError && e.status===503 && /unavailable|endpoint/.test(e.message));
  assert.equal(calls2,1);
 });
+
+test("a malformed provider body fails fast as 502 without a second billed request",async t=>{
+ setup(t,generic);
+ const schema=z.object({ok:z.boolean()});
+ let calls=0;global.fetch=async()=>{calls++;return new Response("<html>gateway error</html>",{status:200,headers:{"Content-Type":"text/html"}});};
+ await assert.rejects(generateJson(schema,"JSON","test"),(e:unknown)=>e instanceof ApiError && e.status===502 && /could not read/i.test(e.message));
+ assert.equal(calls,1);
+});
