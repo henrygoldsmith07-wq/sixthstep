@@ -6,8 +6,8 @@ export { safePublicHref as safeHref } from "@/lib/public-link";
 export function download(name:string,content:string,type="text/plain"){
  const url=URL.createObjectURL(new Blob([content],{type})),link=document.createElement("a");link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-export function Heading({eyebrow,title,description,action}:{eyebrow:string;title:string;description:string;action?:ReactNode}){
- return <div className="page-heading feature-heading"><div><span className="eyebrow muted">{eyebrow}</span><h1>{title}</h1><p>{description}</p></div>{action}</div>;
+export function Heading({title,description,action}:{title:string;description:string;action?:ReactNode}){
+ return <div className="page-heading feature-heading"><div><h1>{title}</h1><p>{description}</p></div>{action}</div>;
 }
 export function Notice({children}:{children:ReactNode}){return <div className="notice compact"><CircleHelp size={17}/><span>{children}</span></div>;}
 export function Empty({title,children,action,label}:{title:string;children:ReactNode;action?:()=>void;label?:string}){

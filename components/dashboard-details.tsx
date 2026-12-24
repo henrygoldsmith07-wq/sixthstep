@@ -28,7 +28,7 @@ export function DashboardDetails({recommended}:{recommended:{item:RichOpportunit
  function open(id:string){setActiveRecord(id);navigate("saved");}
  const onboard=[data.profile.configured,data.profile.configured&&recommended.length>0||data.records.length>0,data.records.length>0,data.records.some(r=>r.nextAction.trim())];
 
- return <> {data.profile.configured&&!onboard.every(Boolean)&&<details className="workspace-section"><summary>Getting started</summary><section className="onboarding-card" aria-label="Getting started"><span className="eyebrow muted">ONE SMALL STEP AT A TIME</span><h2>From an interest to a next action.</h2><p>Add only what helps you get started. You can refine your profile later.</p><div className="onboarding-actions">{[
+ return <> {data.profile.configured&&!onboard.every(Boolean)&&<details className="workspace-section"><summary>Getting started</summary><section className="onboarding-card" aria-label="Getting started"><h2>From an interest to a next action.</h2><p>Add only what helps you get started.</p><div className="onboarding-actions">{[
  ["Set my interests","Subjects and careers to explore",()=>navigate("settings")],
  ["See recommendations","Understand why opportunities connect",()=>navigate("finder")],
  ["Save one possibility","Bookmark or shortlist something worth trying",()=>navigate("finder")],
