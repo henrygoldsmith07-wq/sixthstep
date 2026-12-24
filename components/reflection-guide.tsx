@@ -8,7 +8,7 @@ export function ReflectionGuide({experience,update}:{experience:Experience;updat
  const {toast,navigate}=useWorkspace(),[step,setStep]=useState(0),[open,setOpen]=useState(false),[skill,setSkill]=useState<string>("Problem solving"),[action,setAction]=useState(""),[context,setContext]=useState("");
  const titles=["What actually happened?","What caught your interest?","What did you learn?","Keep one specific example","What would you explore next?"];
  const field=(key:"whatDid"|"enjoyed"|"disliked"|"surprised"|"challenges"|"learned"|"careerImpact"|"nextStep",label:string,max:number)=><Field label={"Reflection: "+label}><textarea className="large-textarea short-textarea" maxLength={max} value={experience[key]} onChange={e=>update({[key]:e.target.value})}/></Field>;
- return <details className="reflection-guide" open={open} onToggle={e=>setOpen(e.currentTarget.open)}><summary>Short guided reflection</summary><p className="eyebrow muted">PROMPT {step+1} OF 5 · SAVES AS YOU WRITE</p><h3>{titles[step]}</h3>
+ return <details className="reflection-guide" open={open} onToggle={e=>setOpen(e.currentTarget.open)}><summary>Short guided reflection</summary><p className="eyebrow muted">Step {step+1} of 5</p><h3>{titles[step]}</h3>
  {step===0&&<>{field("whatDid","what did you personally do?",4500)}<p className="fine-print">Use your own actions. Attending a programme does not prove you performed its advertised tasks.</p></>}
  {step===1&&<>{field("enjoyed","most interesting or enjoyable part",1500)}{field("disliked","what interested you less",1500)}{field("surprised","what surprised you",1500)}</>}
  {step===2&&<>{field("challenges","what was difficult?",1500)}{field("learned","what did you learn?",2500)}</>}
