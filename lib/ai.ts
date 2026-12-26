@@ -52,7 +52,16 @@ function isTransient(status:number){return status===429||status===503;}
 // Parsing is a local operation: a malformed or schema-invalid response will not self-correct
 // on a retry, and retrying would risk a second billed request for the same failed output, so
 // parse/schema failures fail fast as a 502 without re-attempting the call.
-function parseJsonResponse(payload:unknown,schema:z.ZodType<any>):any {
+async function parseJsonResponse(response:Response,schema:z.ZodType<any>):Promise<any> {
+ let payload:unknown;
+ try { payload=await response.json(); }
+ catch (error) {
+  // A body that is not JSON is a parse failure, not a transport failure: retrying would risk a
+  // second billed request for the same bad output, so it fails fast as a 502 like any other
+  // unreadable response. Aborts and dropped connections stay retryable.
+  if(error instanceof SyntaxError) throw new ApiError(502,"SixthStep could not read the AI response. Please try again.");
+  throw error;
+ }
  try {
   const choice=(payload as any)?.choices?.[0];
   if(choice?.finish_reason==="length" || choice?.finish_reason==="content_filter") throw new Error("Incomplete output");
@@ -93,7 +102,7 @@ export async function generateJson<T>(schema:z.ZodType<T>,instruction:string,inp
     // Permanent provider errors (auth, bad request, model not found, other 4xx/5xx) fail
     // fast and fail closed. Only 429/503 are retried; everything else surfaces immediately.
     if(!response.ok){const transient=isTransient(response.status);last=new ApiError(503,response.status===429?"The AI allowance is busy or used up. Try again later.":"AI is temporarily unavailable. Check the provider endpoint, API key, model and compatibility settings.");if(!transient)break;continue;}
-    return parseJsonResponse(await response.json(),schema);
+    return parseJsonResponse(response,schema);
    } catch (error) {
     if(error instanceof ApiError){ if(isTransient(error.status)){last=error;continue;}throw error; }
     if(error instanceof Error&&["TimeoutError","AbortError"].includes(error.name)){last=new ApiError(503,"The AI response timed out. Try again.");break;}
