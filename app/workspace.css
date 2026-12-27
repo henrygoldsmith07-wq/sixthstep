@@ -11,14 +11,11 @@
 .weekly-overview .panel-heading{margin-bottom:0}
 .weekly-overview .compact-record{width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:14px 0;min-height:64px;overflow-wrap:anywhere}
 .weekly-overview small{display:block;line-height:1.6;color:#506257;margin-top:5px}
-/* "Needs attention" and "Coming up" render through the same .compact-record, so without these
-   the two sections looked identical and the check-the-provider signal carried no weight. A
-   left rule and a warm title colour mark the items that need action, reusing the palette the
-   alerts list and past-deadline chips already use; dates stay neutral. */
-.attention-item{border-left:3px solid #e0c3a8;padding-left:12px}
+/* "Needs attention" and "Coming up" render through the same .compact-record, so the warm
+   title colour marks the items that need action, reusing the palette the alerts list and
+   past-deadline chips already use; dates stay neutral. */
 .attention-item strong{color:#865537}
 .attention-item:hover strong{color:#6f4529}
-.weekly-date{border-left:3px solid transparent;padding-left:12px}
 .explore-tools,.evidence-tools{position:relative;max-width:100%}
 .explore-tools>summary,.evidence-tools>summary,.summary-output>summary{min-height:44px;cursor:pointer;padding:12px 4px;color:var(--green);font-weight:600}
 .explore-tools[open] .button{margin:4px}

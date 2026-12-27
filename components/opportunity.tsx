@@ -14,8 +14,9 @@ const themes:Record<string,string>={"Technology":"lavender","Engineering":"sage"
 export function SourceBadge({item}:{item:RichOpportunity}){
  const checked=item.source==="catalogue"&&item.sourceKind==="Programme";
  const freshness=sourceFreshness(item);
+ const plain=checked&&freshness.state==="Checked";
  const label=checked?(freshness.state==="Unknown"?"Source date unknown":freshness.stale?"Source checked · stale":"Source checked"):item.source==="web"?(item.sourceKind==="Directory"?"Web directory · unverified":"Web result · unverified"):item.source==="imported"?"Imported · review details":item.sourceKind==="Directory"?"Provider directory":"Your own record";
- return <span title={item.source==="catalogue"?"Reviewed by SixthStep · "+(item.checkedAt?dateLabel(item.checkedAt.slice(0,10)):"check date unknown")+" · "+freshness.label:"Details need your review; this is not SixthStep verification."} className={"source-badge "+(checked?"checked":item.sourceKind==="Directory"&&item.source==="catalogue"?"directory":"unverified")}>{checked?<CheckCircle2 size={12}/>:<CircleHelp size={12}/>} {label}</span>;
+ return <span title={item.source==="catalogue"?"Reviewed by SixthStep · "+(item.checkedAt?dateLabel(item.checkedAt.slice(0,10)):"check date unknown")+" · "+freshness.label:"Details need your review; this is not SixthStep verification."} className={"source-badge "+(plain?"checked plain":checked?"checked":item.sourceKind==="Directory"&&item.source==="catalogue"?"directory":"unverified")}>{!plain&&(checked?<CheckCircle2 size={12}/>:<CircleHelp size={12}/>)} {label}</span>;
 }
 export function Fit({item,compact=false}:{item:RichOpportunity;compact?:boolean}){
  const {data}=useWorkspace(),match=matchOpportunity(item,data.profile,{records:data.records,experiences:data.experiences,feedback:data.feedback});
