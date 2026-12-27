@@ -90,6 +90,19 @@ test("invalid saved data is preserved and backups reject duplicate IDs and malfo
  assert.throws(()=>restoreWorkspace(JSON.stringify({...valid,records:[valid.records[0],valid.records[0]]})),/duplicate/);
  assert.throws(()=>restoreWorkspace(JSON.stringify({...valid,version:3})),/not a valid/);
 });
+test("a backup from a newer version is refused when any nested field is unknown",()=>{
+ const valid=appSchema.parse({version:2,profile:defaultProfile,records:[createRecord(programme)],experiences:[]});
+ const nested=[
+  {...valid,profile:{...valid.profile,futureField:"x"}},
+  {...valid,records:[{...valid.records[0],futureField:"x"}]},
+  {...valid,records:[{...valid.records[0],opportunity:{...valid.records[0].opportunity,futureField:"x"}}]},
+  {...valid,records:[{...valid.records[0],questions:[{id:"q1",question:"Why this programme?",futureField:"x"}]}]},
+  {...valid,metrics:{...valid.metrics,futureField:1}},
+ ];
+ for(const backup of nested)assert.throws(()=>restoreWorkspace(JSON.stringify(backup)),/does not understand/);
+ assert.throws(()=>restoreWorkspace(JSON.stringify({...valid,futureField:"x"})),/does not understand/);
+ assert.throws(()=>restoreWorkspace("<html>not a backup</html>"),/not a valid/);
+});
 test("date and age extraction accept quoted facts and reject inferred years or unsupported numbers",()=>{
  assert.equal(explicitDate("Apply by 31st October 2026"),"2026-10-31");assert.equal(explicitDate("Apply by 31 October"),"");
  assert.equal(explicitDate("Apply by 31 February 2026"),"");assert.equal(explicitDate("Apply by 10/11/26"),"");

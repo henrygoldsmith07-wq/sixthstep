@@ -50,14 +50,38 @@ export function assertNoDuplicateIds(data:AppData) {
  for(const record of data.records)if(new Set(record.questions.map(q=>q.id)).size!==record.questions.length||new Set(record.requirements.map(r=>r.id)).size!==record.requirements.length||new Set(record.milestoneDates.map(m=>m.stage)).size!==record.milestoneDates.length)throw new Error("This workspace has duplicate question, requirement or milestone IDs.");
  for(const experience of data.experiences)if(new Set(experience.skills.map(s=>s.id)).size!==experience.skills.length)throw new Error("This workspace has duplicate evidence IDs.");
 }
+// Walks the raw backup against the schema so an unknown field is caught at every level, not
+// only at the top: a newer version that adds a field to a record, a question or the profile
+// would otherwise have it stripped silently by the parse below.
+function unknownBackupKeys(value:unknown,schema:any,path:string,found:string[]) {
+ const def=schema?._zod?.def;
+ if(!def||value===null||typeof value!=="object")return;
+ if(def.type==="object"){
+  if(Array.isArray(value))return;
+  const shape=def.shape??{};
+  for(const key of Object.keys(value)){
+   const next=path?path+"."+key:key;
+   if(!(key in shape))found.push(next);
+   else unknownBackupKeys((value as Record<string,unknown>)[key],shape[key],next,found);
+  }
+  return;
+ }
+ if(def.type==="array"){if(Array.isArray(value))value.forEach((item,index)=>unknownBackupKeys(item,def.element,path+"["+index+"]",found));return;}
+ if(["optional","nullable","default","readonly","catch"].includes(def.type)){unknownBackupKeys(value,def.innerType,path,found);return;}
+ if(["pipe","transform","preprocess"].includes(def.type)){unknownBackupKeys(value,def.in??def.schema,path,found);return;}
+}
 export function restoreWorkspace(text:string):AppData {
  if(text.length>5000000)throw new Error("This backup is too large.");
- const parsed=appSchema.safeParse(JSON.parse(text));
+ let raw:unknown;
+ try{raw=JSON.parse(text);}catch{throw new Error("This is not a valid SixthStep workspace backup.");}
+ const parsed=appSchema.safeParse(raw);
  if(!parsed.success)throw new Error("This is not a valid SixthStep workspace backup.");
  // Zod strips unknown keys silently. A backup written by a newer version would lose every
  // field this version does not know, mid-restore, while reporting success. Refuse instead
- // and name what is not understood, so nothing is dropped without the student's knowledge.
- const unknown=Object.keys(JSON.parse(text)).filter(key=>!(key in appSchema.shape));
+ // and name what is not understood, at every level, so nothing is dropped without the
+ // student's knowledge.
+ const unknown:string[]=[];
+ unknownBackupKeys(raw,appSchema,"",unknown);
  if(unknown.length)throw new Error("This backup contains fields this version does not understand ("+unknown.slice(0,5).join(", ")+"). Update SixthStep before restoring, or nothing written by the newer version can be kept.");
  assertNoDuplicateIds(parsed.data);
  return parsed.data;
