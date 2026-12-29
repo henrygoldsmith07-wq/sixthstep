@@ -18,3 +18,14 @@ The ten rules from @gkurttech's "How to unslop your UI, part 1" (https://x.com/g
 - `app/globals.css`, `app/workspace.css`, `app/operating-system.css` hold the shared styles.
 - `components/shared.tsx` holds `Heading` (title, description, optional action) and the CSV/download helpers.
 - `components/opportunity.tsx` holds `SourceBadge`: plain text for a fresh checked programme, a badge for every exception.
+
+## Design pass: tokens, accent per screen, dark mode (29 Dec 2026)
+
+The 29 Dec design bar (one visual anchor per screen, one accent colour per screen, real materials and soft shadows, big numerals, one idea per screen) lives in `app/design-pass.css`, imported last in `app/layout.tsx` so it overrides the base sheets.
+
+- **Tokens.** `--paper`, `--surface`, `--surface-2`, `--ink`, `--muted`, `--line`, `--accent`, `--accent-tint`, `--shadow-1..3` (soft, low-alpha), `--edge` (the thin light top edge) and `--numeral` are declared on `:root`.
+- **One accent per screen.** The shell sets `data-view` on `.app-shell`; each view sets its own `--accent` and `--accent-tint` (home green, explore teal, tracker ochre, journal plum, evidence indigo, calendar rust, profile slate). Links, the active nav item, the primary button, the italic accent word in headings, the tracker numerals and the onboarding payoff all read `--accent`.
+- **Materials.** Cards carry `--shadow-2` plus `--edge` instead of a flat border; hover lifts a card by 1px with the deeper shadow.
+- **Big numerals.** `.tracker-stats strong` and the onboarding payoff use the display serif at `--numeral` with tabular figures.
+- **Onboarding payoff.** `QuickSetup` shows the answers given so far as live numerals (subjects, interests, areas) on every step, so each answer visibly pays off; the three steps and their button labels are unchanged.
+- **Dark mode.** `@media (prefers-color-scheme: dark)` redefines the tokens (tinted near-black `#0c1210` paper, lighter `#151d19` raised surfaces, dimmed `#101713` sidebar and topbar, ~90% white text, ~60% secondary text, softened per-view accents, 6% white top edge) and overrides the light hex colours in the base sheets, which had no dark mode at all.
