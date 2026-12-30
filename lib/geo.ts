@@ -81,10 +81,25 @@ export const regionNames = regions;
 const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const contains = (haystack: string, needle: string) => new RegExp(`(^|[^a-z])${escape(needle)}([^a-z]|$)`, "i").test(haystack);
 
-export function findPlace(name: string): Place | undefined {
+const matchesPlace = (value: string, place: Place) => place.name.toLowerCase() === value || contains(value, place.name.toLowerCase()) || place.aliases.some(alias => alias === value || contains(value, alias));
+
+// Every place the text names, in the order the text names them: "Bristol and Bath" is two places, not one.
+export function findPlaces(name: string): Place[] {
   const value = name.trim().toLowerCase();
-  if (!value) return undefined;
-  return places.find(place => place.name.toLowerCase() === value || place.aliases.includes(value) || contains(value, place.name.toLowerCase()) || place.aliases.some(alias => alias === value));
+  if (!value) return [];
+  const firstAt = (place: Place) => {
+    const needles = [place.name.toLowerCase(), ...place.aliases];
+    const hits = needles.map(needle => {
+      const match = new RegExp("(^|[^a-z])" + escape(needle) + "([^a-z]|$)", "i").exec(value);
+      return match ? match.index + match[1].length : -1;
+    }).filter(index => index >= 0);
+    return hits.length ? Math.min(...hits) : Number.MAX_SAFE_INTEGER;
+  };
+  return places.filter(place => matchesPlace(value, place)).map(place => ({ place, at: firstAt(place) })).sort((a, b) => a.at - b.at).map(entry => entry.place);
+}
+
+export function findPlace(name: string): Place | undefined {
+  return findPlaces(name)[0];
 }
 
 export function findRegion(name: string): string | undefined {
@@ -129,9 +144,9 @@ export type LocationVerdict = "here" | "region" | "remote" | "unknown" | "elsewh
 export function matchLocation(reading: LocationReading, query: string): LocationVerdict {
   const value = (query || "").trim();
   if (!value) return reading.kind === "remote" ? "remote" : "here";
-  const place = findPlace(value);
-  if (place) {
-    if (reading.places.some(candidate => candidate.name === place.name)) return "here";
+  const named = findPlaces(value);
+  if (named.length) {
+    if (reading.places.some(candidate => named.some(place => place.name === candidate.name))) return "here";
     // A named place also matches anything inside the same region, e.g. "South East".
     const region = findRegion(value);
     if (region && reading.places.some(candidate => candidate.region === region)) return "region";

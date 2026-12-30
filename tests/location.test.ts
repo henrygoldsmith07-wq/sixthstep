@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { enrich } from "../lib/domain";
-import { buildMap, distanceKm, findPlace, findRegion, groupPins, matchLocation, readLocation } from "../lib/geo";
+import { buildMap, distanceKm, findPlace, findPlaces, findRegion, groupPins, matchLocation, readLocation } from "../lib/geo";
 import { defaultFilters, discover, locationCoverage } from "../lib/recommendations";
 import { catalogue } from "../lib/catalogue";
 
@@ -117,4 +117,18 @@ test("a Welsh place resolves through the Wales region, not through Cardiff",()=>
  }
  const welsh=[at("cardiff-one","Cardiff"),at("swansea-one","Swansea"),at("glasgow-one","Glasgow")];
  assert.deepEqual(discover(welsh,{...defaultFilters,location:"Wales"}).map(i=>i.id).sort(),["cardiff-one","swansea-one"]);
+});
+
+test("a location naming two towns matches either of them",()=>{
+ const two=findPlaces("Bristol and Bath").map(p=>p.name);
+ assert.ok(two.includes("Bristol")&&two.includes("Bath"),two.join(", "));
+ assert.ok(two.indexOf("Bristol")<two.indexOf("Bath"),two.join(", "));
+ assert.equal(findPlace("Bristol and Bath")?.name,"Bristol");
+ assert.deepEqual(findPlaces("Manchester").map(p=>p.name),["Manchester"]);
+ assert.equal(findPlace("Winchester")?.name,"Winchester");
+ assert.equal(matchLocation(readLocation("Bath"),"Bristol and Bath"),"here");
+ assert.equal(matchLocation(readLocation("Bristol"),"Bristol and Bath"),"here");
+ assert.equal(matchLocation(readLocation("Leeds"),"Bristol and Bath"),"elsewhere");
+ assert.equal(matchLocation(readLocation("Bath"),"Bristol"),"elsewhere");
+ assert.deepEqual(findPlaces("Wales").map(p=>p.name),[]);
 });
