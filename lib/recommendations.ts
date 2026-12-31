@@ -152,7 +152,9 @@ export function locationCoverage(items:RichOpportunity[],location:string):Locati
 export function discover(items:RichOpportunity[],filters:FinderFilters,today?:string) {
  return items.filter(item=>{
   const searchable=[item.title,item.provider,item.description,item.sector,...item.tags,...item.subjects].join(" ").toLowerCase();
-  if(filters.query&&!filters.query.toLowerCase().split(/\s+/).filter(Boolean).every(t=>searchable.includes(t)))return false;
+  // Words, not substrings: "IT" used to match every record with "it" or "with" in it.
+ const queryWords=filters.query?filters.query.toLowerCase().split(/[^a-z0-9+#]+/).filter(Boolean):[];
+ if(queryWords.length){const words=searchable.split(/[^a-z0-9+#]+/);if(!queryWords.every(t=>t.length<3?words.includes(t):words.some(w=>w.startsWith(t))))return false;}
   if(filters.sector!=="All sectors"&&item.sector!==filters.sector)return false;
   if(filters.category!=="Any"&&item.category!==filters.category)return false;
   if(filters.format!=="Any"&&item.format!==filters.format)return false;
