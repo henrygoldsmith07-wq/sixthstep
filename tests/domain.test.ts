@@ -179,3 +179,13 @@ test("specific platform programmes rank ahead of official directories",()=>{
  const directory=classifySearch("Browse all programmes","https://example.ac.uk/programmes","student programmes");
  assert.ok(specific.rank>directory.rank);
 });
+
+test("search matches words, not fragments inside other words",()=>{
+ const art=enrich({...programme,id:"art",title:"Art and design portfolio day",description:"Draw and paint with practising artists."});
+ const part=enrich({...programme,id:"part",title:"Part-time engineering mentorship",description:"Weekly sessions with an engineer."});
+ const items=[art,part];
+ assert.deepEqual(discover(items,{...defaultFilters,query:"art"}).map(i=>i.id),["art"]);
+ assert.deepEqual(discover(items,{...defaultFilters,query:"part-time"}).map(i=>i.id),["part"]);
+ assert.deepEqual(discover(items,{...defaultFilters,query:"mentor"}).map(i=>i.id),["part"]);
+ assert.equal(discover(items,{...defaultFilters,query:"IT"}).length,0);
+});
