@@ -178,7 +178,8 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-API tests use mocked upstream responses; no paid calls or keys are required. The suite includes 160 unit/API tests and 58 browser scenarios. Browser tests cover onboarding and recommendations, shortlist decisions, application requirements/questions, real evidence suggestions and reuse, guided reflection and exploration, deadline alerts, review/import/manual entry, stages, migrations and recovery, mocked AI responses, exports, narrow-width navigation, erasure across two tabs and missing-key errors. GitHub Actions runs these checks.
+API tests use mocked upstream responses; no paid calls or keys are required. The suite includes 161 unit/API tests and 58 browser scenarios. Browser tests cover onboarding and recommendations, shortlist decisions, application requirements/questions, real evidence suggestions and reuse, guided reflection and exploration, deadline alerts, review/import/manual entry, stages, migrations and recovery, mocked AI responses, exports, narrow-width navigation, erasure across two tabs and missing-key errors. GitHub Actions runs these checks.
+Run `npm run check:miss-classes` before opening a pull request: it checks the token contrast pairs in light and dark mode, that every class the design sheet styles exists in the app, and that every component is imported somewhere.
 
 ## Source collection
 
