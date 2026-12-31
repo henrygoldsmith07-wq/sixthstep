@@ -42,7 +42,7 @@ function Shell(){
   window.addEventListener("keydown",close);return()=>window.removeEventListener("keydown",close);
  },[mobile]);
  const label=view==="settings"?"Profile":view==="summarise"?"Explore":tabs.find(t=>t.id===view)?.label;
- return <div className="app-shell"><a className="skip-link" href="#main-content" onClick={e=>{e.preventDefault();document.getElementById("main-content")?.focus();}}>Skip to content</a>
+ return <div className="app-shell" data-view={view}><a className="skip-link" href="#main-content" onClick={e=>{e.preventDefault();document.getElementById("main-content")?.focus();}}>Skip to content</a>
  {mobile&&<button className="nav-backdrop" aria-label="Close navigation" onClick={closeMenu}/>}
  <aside ref={sidebar} className={"sidebar "+(mobile?"mobile-open":"")} aria-label="Main navigation" id="main-navigation">
  <button className="brand" onClick={()=>go("dashboard")} aria-label="SixthStep home"><span className="brand-icon"><Leaf strokeWidth={1.8}/></span>SixthStep<span className="brand-dot">.</span></button>

@@ -1,0 +1,144 @@
+/* Round 6 design pass: design tokens, one accent per screen, soft materials,
+   big numerals, and a tinted-black dark mode (see docs/dark-mode-rules.md). */
+
+:root{
+  --paper:#f6f5ee;
+  --ink:#1f2b25;
+  --muted:#5f6a61;
+  --line:#e2e0d4;
+  --sage:#eef2e4;
+  --lime:#d9eeae;
+  --green:#1d6a4f;
+  --green-dark:#14503b;
+  --surface:#fffefb;
+  --surface-2:#f4f6ee;
+  --accent:#1d6a4f;
+  --accent-tint:#e7f0e5;
+  --shadow-1:0 1px 1px rgba(26,40,33,.05),0 2px 6px rgba(26,40,33,.05);
+  --shadow-2:0 2px 4px rgba(26,40,33,.04),0 10px 24px -10px rgba(26,40,33,.16);
+  --shadow-3:0 3px 8px rgba(26,40,33,.05),0 26px 54px -20px rgba(26,40,33,.24);
+  --edge:inset 0 1px 0 rgba(255,255,255,.75);
+  --numeral:clamp(2.2rem,7vw,3rem);
+}
+
+body{background:var(--paper);color:var(--ink)}
+
+/* One accent colour per screen, set on the app shell by the active view. */
+.app-shell[data-view="dashboard"]{--accent:#1d6a4f;--accent-tint:#e7f0e5}
+.app-shell[data-view="finder"],
+.app-shell[data-view="summarise"]{--accent:#1b6072;--accent-tint:#e4eef1}
+.app-shell[data-view="saved"]{--accent:#8a6320;--accent-tint:#f4eedd}
+.app-shell[data-view="reflect"]{--accent:#6b4a72;--accent-tint:#efe8f0}
+.app-shell[data-view="evidence"]{--accent:#3b4d8d;--accent-tint:#e7e9f3}
+.app-shell[data-view="calendar"]{--accent:#8f4a2a;--accent-tint:#f4e8e1}
+.app-shell[data-view="settings"]{--accent:#3f5347;--accent-tint:#e8ede9}
+
+.brand-dot{color:var(--accent)}
+.eyebrow,.inline-link{color:var(--accent)}
+.nav-item.active{background:var(--accent-tint);color:var(--accent)}
+.nav-item.active svg{color:var(--accent)}
+.nav-count,.ai-label{background:var(--accent-tint);color:var(--accent)}
+.button.primary{background:var(--accent);border-color:var(--accent);box-shadow:var(--shadow-1),var(--edge)}
+.button.primary:hover:not(:disabled){background:var(--accent);filter:brightness(.93)}
+.page-heading h1 em,.hero h1 em{color:var(--accent)}
+
+/* Real materials: a soft raised edge and a shadow that reads as depth, not a line. */
+.sidebar,.topbar{background:var(--surface);box-shadow:var(--shadow-1)}
+.workspace-card,.opportunity-card,.art-card,.journal-card,.evidence-card,.onboarding-card,.priority-panel,.privacy-card,.application-overview,.application-plan,.evidence-preview,.map-figure,.comparison-table,.art-card-back{
+  background:var(--surface);border-color:var(--line);box-shadow:var(--shadow-2),var(--edge);
+}
+.opportunity-card,.art-card,.evidence-card{transition:box-shadow .18s ease,transform .18s ease}
+.opportunity-card:hover,.art-card:hover{box-shadow:var(--shadow-3),var(--edge);transform:translateY(-1px)}
+
+/* Big numerals: counts are the anchor, so they carry the display serif. */
+.tracker-stats>div{background:var(--surface-2);box-shadow:var(--edge);border-color:var(--line)}
+.tracker-stats strong{font-family:var(--serif);font-size:var(--numeral);line-height:.95;color:var(--accent);font-variant-numeric:tabular-nums}
+.tracker-stats span{letter-spacing:.08em;text-transform:uppercase;font-size:.68rem}
+.result-count{border-radius:999px;box-shadow:var(--edge)}
+.map-gap-count,.numeral{font-variant-numeric:tabular-nums}
+.page-heading h1,.hero h1{letter-spacing:-.02em}
+
+/* Onboarding: every answer gets a payoff, shown as live numerals. */
+.setup-payoff{display:grid;gap:10px;margin:16px 0 4px;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:var(--accent-tint);box-shadow:var(--edge)}
+.setup-payoff p{margin:0;color:var(--muted);font-size:.82rem}
+.payoff-numerals{display:flex;flex-wrap:wrap;gap:18px}
+.payoff-numeral{flex:1 1 84px}
+.payoff-numeral strong{display:block;font-family:var(--serif);font-size:2.1rem;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.payoff-numeral span{display:block;margin-top:6px;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#0c1210;
+    --surface:#151d19;
+    --surface-2:#1a231e;
+    --ink:rgba(255,255,255,.9);
+    --muted:rgba(255,255,255,.6);
+    --line:#25302a;
+    --sage:#17201b;
+    --lime:#31432d;
+    --green:#5fbb95;
+    --green-dark:#7ccfa9;
+    --shadow-1:0 1px 2px rgba(0,0,0,.5);
+    --shadow-2:0 2px 8px rgba(0,0,0,.45),0 16px 34px -14px rgba(0,0,0,.7);
+    --shadow-3:0 4px 12px rgba(0,0,0,.5),0 30px 60px -20px rgba(0,0,0,.8);
+    --edge:inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  html{color-scheme:dark}
+  .app-shell[data-view="dashboard"]{--accent:#6fc79d;--accent-tint:#16241d}
+  .app-shell[data-view="finder"],
+  .app-shell[data-view="summarise"]{--accent:#79c3d2;--accent-tint:#13232a}
+  .app-shell[data-view="saved"]{--accent:#d3b06a;--accent-tint:#241f15}
+  .app-shell[data-view="reflect"]{--accent:#bd9cc4;--accent-tint:#221d25}
+  .app-shell[data-view="evidence"]{--accent:#9aa8e0;--accent-tint:#191d2c}
+  .app-shell[data-view="calendar"]{--accent:#d69a7c;--accent-tint:#261b16}
+  .app-shell[data-view="settings"]{--accent:#a4bdaf;--accent-tint:#1b241f}
+
+  /* Text picks up ~90% white, then secondary lines step down to ~60%. */
+  body{background:var(--paper);color:var(--ink)}
+  .app-shell :where(h1,h2,h3,h4,h5,p,span,small,strong,em,li,dt,dd,label,legend,summary,th,td,caption,figcaption,blockquote,code,a,button,select,input,textarea,option){color:inherit}
+  small,.muted,.fine-print,.card-intro,.card-description,.card-meta,.input-hint,.field-label,.card-description,.breadcrumb,.topbar-badge,.sidebar-credit,.sidebar-note p,.footer,.footer-brand,.page-heading p,.hero-copy>p,.hero-footer,.notice,.details-grid dt,.details-grid dd,.privacy-facts dd,.section-header p,.results-toolbar,.filter-explanation,.toolbar-dot,.search-help,.output-overview,.output-list,.output-placeholder p,.dialog-description,.empty-state p,.empty-state h3,.setup-details,.task-list small,.action-list small,.compact-record small,.deadline-note,.comparison-bar small,.comparison-table caption{color:rgba(255,255,255,.6)}
+  .eyebrow,.inline-link,.nav-item.active,.nav-item.active svg,.page-heading h1 em,.hero h1 em,.panel-heading,.card-link,.text-button,.segmented .selected,.interest-button.selected,.quick-filter.selected,.compare-toggle[aria-pressed=true],.match-note,.card-fit,.fit-explanation,.summary-output h3,.evidence-card summary,.entry-evidence summary,.profile-preferences summary,.evidence-form summary,.setup-details summary,.backup-upload,.toggle-label,.skill-pill,.source-badge.plain,.active-filters>button:not(.inline-link),.review-confirmation,.tracker-stats strong,.payoff-numeral strong{color:var(--accent)}
+  .button.primary{background:var(--accent);border-color:var(--accent);color:#0a1510}
+  .button.secondary,.sector-tab,.filter-button,.quick-filters button,.quick-filter,.segmented .selected,.view-toggle button{background:#1a231d;border-color:var(--line);color:rgba(255,255,255,.86)}
+  .button.secondary:hover:not(:disabled),.icon-button:hover{background:#212c25;color:rgba(255,255,255,.92)}
+  .icon-button,.breadcrumb strong,.segmented button,.sector-tab:hover{color:rgba(255,255,255,.8)}
+
+  .sidebar,.topbar{background:#101713}
+  .nav-item{color:rgba(255,255,255,.72)}
+  .nav-item:hover{background:#1b241e}
+  .nav-item.active{background:var(--accent-tint);color:var(--accent)}
+  .nav-section-label{color:rgba(255,255,255,.42)}
+  .nav-count,.ai-label{background:#1e2a22;color:rgba(255,255,255,.82)}
+  .sidebar-note{background:linear-gradient(160deg,#16201a,#111915);border-color:var(--line)}
+  .avatar,.topbar-avatar{background:#1e2822;color:rgba(255,255,255,.8)}
+  .hero{background:#18211c}
+  .art-card{background:#141c17}
+  .art-card-back{background:#111915}
+  .art-line{background:#1d2a22}
+  .art-logo{background:#1c2a20}
+  .art-tick{background:#1a251f}
+  .art-pill{background:#1c2721}
+  .result-count,.type-tag,.skill-tags span,.setup-details code,.skill-pill,.filter-panel,.filters-panel,.segmented,.summariser-banner,.placeholder-icon,.placeholder-line,.tracker-stats>div,.status-select,.empty-state,.summary-output blockquote,.comparison-bar,.comparison-table th,.evidence-quote,.evidence-suggestions,.evidence-preview,.map-quote,.restore-preview,.reminder-controls,.application-overview,.advertised-context,.generated-evidence,.application-plan,.map-figure,.dashboard-grid .empty-state,.calendar-day{background:#161f1a;border-color:var(--line)}
+  .sidebar-note,.filter-panel,.filters-panel,.tracker-stats>div,.empty-state,.evidence-preview,.application-overview,.map-figure,.calendar-day{box-shadow:var(--edge)}
+  .provider-mark{background:#1e2822}
+  .workspace-icon,.banner-icon,.action-icon,.reflection-guide,.active-filters>button:not(.inline-link),.quick-filters button.selected,.quick-filter.selected,.filter-active,.compare-toggle[aria-pressed=true],.status-select.completed,.connection-status.connected,.interest-button.selected,.calendar-day.selected,.calendar-day>span{background:#1c2a20;border-color:var(--line)}
+  .action-icon.overdue,.error-message,.status-chip.past,.action-icon.overdue+span small{background:#241a15}
+  .connection-status{background:#241f15}
+  .comparison-difference td{background:#241f15}
+  .status-select.applied{background:#1a2233}
+  .source-badge{background:#1a231d}
+  .source-badge.web,.source-badge.imported,.source-badge.unverified{background:#2a2113}
+  .source-badge.directory{background:#211d2a}
+  .source-badge.manual{background:#16212a}
+  .text-input,.large-textarea,.interest-button,.search-input,.location-input,.edit-textarea,.mini-textarea,.journal-textarea,.question-editor{background:#111915;border-color:var(--line);color:var(--ink)}
+  input::placeholder,textarea::placeholder{color:rgba(255,255,255,.42)}
+  .onboarding-actions button{background:#141c17;border-color:var(--line)}
+  .onboarding-actions button:hover,.card-link:hover{background:#1b251f}
+  .opportunity-card,.workspace-card,.onboarding-card,.priority-panel,.evidence-suggestion,.journal-card,.evidence-card{background:var(--surface);border-color:var(--line)}
+  .dashboard-welcome{background:#16211b}
+  .privacy-card{background:#161f1a}
+  .setup-payoff{background:var(--accent-tint);border-color:var(--line)}
+  .setup-payoff p{color:rgba(255,255,255,.62)}
+  .payoff-numeral span{color:rgba(255,255,255,.62)}
+  .map-pin::before{background:#0c1210;box-shadow:0 0 0 2px rgba(255,255,255,.12)}
+}
